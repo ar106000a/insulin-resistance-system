@@ -1,0 +1,23 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+.env
+*.db
+
+# Node
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Secrets / runtime data
+.env
+backups/
+.coverage
+htmlcov/
+.pytest_cache/
+.ruff_cache/

@@ -1,0 +1,103 @@
+# Full stack (SDD §10 Deployment Design):
+#   web     nginx: React SPA + reverse proxy        -> http://localhost:8080
+#   api     FastAPI (gunicorn/uvicorn) + AI engine
+#   worker  Celery worker (alert checks, model retraining)
+#   beat    Celery beat (scheduled alert sweep)
+#   db      PostgreSQL 16          redis  Redis 7 (cache + task broker)
+#   backup  nightly pg_dump with 14-day retention
+#
+#   cp .env.example .env   # then set real secrets
+#   docker compose up -d --build
+x-backend: &backend
+  build: { context: ., dockerfile: backend/Dockerfile }
+  image: ir-detect-api:latest
+  restart: unless-stopped
+  environment:
+    ENV: production
+    DATABASE_URL: postgresql://${POSTGRES_USER:-ir}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-insulin_db}
+    REDIS_URL: redis://redis:6379/0
+    CELERY_BROKER_URL: redis://redis:6379/1
+    JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+    AES_KEY: ${AES_KEY:?set AES_KEY}
+    COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    FRONTEND_ORIGINS: ${PUBLIC_ORIGIN:-http://localhost:8080}
+    ALERT_SWEEP_MINUTES: ${ALERT_SWEEP_MINUTES:-60}
+    LOG_LEVEL: INFO
+  volumes:
+    - models:/app/ml/artifacts
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ir}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-insulin_db}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  api:
+    <<: *backend
+    command: ["api"]
+
+  worker:
+    <<: *backend
+    command: ["worker"]
+    healthcheck: { disable: true }
+    depends_on:
+      api: { condition: service_healthy }
+
+  beat:
+    <<: *backend
+    command: ["beat"]
+    healthcheck: { disable: true }
+    depends_on:
+      api: { condition: service_healthy }
+
+  web:
+    build: { context: ./frontend }
+    image: ir-detect-web:latest
+    restart: unless-stopped
+    ports: ["${HTTP_PORT:-8080}:80"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:-ir}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-insulin_db}
+    volumes: [./backups:/backups]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          pg_dump -Fc -f /backups/insulin_db-$$(date +%Y%m%d-%H%M).dump && echo "backup ok"
+          find /backups -name '*.dump' -mtime +14 -delete
+          sleep 86400
+        done
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  models:

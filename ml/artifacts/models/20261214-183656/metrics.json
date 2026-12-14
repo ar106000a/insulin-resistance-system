@@ -1,0 +1,205 @@
+{
+  "model_name": "IR-Risk-Classifier",
+  "algorithm": "GradientBoosting",
+  "version": "20261214-183656",
+  "trained_at": "2026-12-14T18:36:56.338547+00:00",
+  "dataset": "Pima Indians Diabetes Dataset (NIDDK), 768 records",
+  "usable_records": 392,
+  "label_method": "IR index = glucose*insulin/405 (HOMA-IR form, Matthews et al. 1985); risk bands = cohort tertiles (33rd / 67th percentile)",
+  "risk_cutoffs": {
+    "low_below": 24.09053497942387,
+    "high_from": 51.66090534979424,
+    "method": "cohort tertiles"
+  },
+  "features": [
+    "age",
+    "bmi",
+    "glucose",
+    "family_history"
+  ],
+  "class_distribution": {
+    "Low": 131,
+    "Medium": 130,
+    "High": 131
+  },
+  "feature_importances": {
+    "age": 0.1065,
+    "bmi": 0.1237,
+    "glucose": 0.7578,
+    "family_history": 0.0121
+  },
+  "candidates": {
+    "LogisticRegression": {
+      "cv_macro_f1_mean": 0.6779,
+      "cv_macro_f1_std": 0.0341,
+      "accuracy": 0.6582,
+      "macro_f1": 0.6574,
+      "classification_report": {
+        "Low": {
+          "precision": 0.7241379310344828,
+          "recall": 0.7777777777777778,
+          "f1-score": 0.75,
+          "support": 27.0
+        },
+        "Medium": {
+          "precision": 0.5185185185185185,
+          "recall": 0.5384615384615384,
+          "f1-score": 0.5283018867924528,
+          "support": 26.0
+        },
+        "High": {
+          "precision": 0.7391304347826086,
+          "recall": 0.6538461538461539,
+          "f1-score": 0.6938775510204082,
+          "support": 26.0
+        },
+        "accuracy": 0.6582278481012658,
+        "macro avg": {
+          "precision": 0.66059562811187,
+          "recall": 0.6566951566951568,
+          "f1-score": 0.6573931459376202,
+          "support": 79.0
+        },
+        "weighted avg": {
+          "precision": 0.6613999610602574,
+          "recall": 0.6582278481012658,
+          "f1-score": 0.6585653845966378,
+          "support": 79.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          21,
+          5,
+          1
+        ],
+        [
+          7,
+          14,
+          5
+        ],
+        [
+          1,
+          8,
+          17
+        ]
+      ]
+    },
+    "RandomForest": {
+      "cv_macro_f1_mean": 0.6775,
+      "cv_macro_f1_std": 0.0345,
+      "accuracy": 0.7215,
+      "macro_f1": 0.7233,
+      "classification_report": {
+        "Low": {
+          "precision": 0.8076923076923077,
+          "recall": 0.7777777777777778,
+          "f1-score": 0.7924528301886793,
+          "support": 27.0
+        },
+        "Medium": {
+          "precision": 0.6,
+          "recall": 0.6923076923076923,
+          "f1-score": 0.6428571428571429,
+          "support": 26.0
+        },
+        "High": {
+          "precision": 0.782608695652174,
+          "recall": 0.6923076923076923,
+          "f1-score": 0.7346938775510204,
+          "support": 26.0
+        },
+        "accuracy": 0.7215189873417721,
+        "macro avg": {
+          "precision": 0.7301003344481605,
+          "recall": 0.7207977207977209,
+          "f1-score": 0.7233346168656142,
+          "support": 79.0
+        },
+        "weighted avg": {
+          "precision": 0.7310825113246687,
+          "recall": 0.7215189873417721,
+          "f1-score": 0.7242095309583113,
+          "support": 79.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          21,
+          5,
+          1
+        ],
+        [
+          4,
+          18,
+          4
+        ],
+        [
+          1,
+          7,
+          18
+        ]
+      ]
+    },
+    "GradientBoosting": {
+      "cv_macro_f1_mean": 0.6862,
+      "cv_macro_f1_std": 0.0404,
+      "accuracy": 0.6962,
+      "macro_f1": 0.6978,
+      "classification_report": {
+        "Low": {
+          "precision": 0.8076923076923077,
+          "recall": 0.7777777777777778,
+          "f1-score": 0.7924528301886793,
+          "support": 27.0
+        },
+        "Medium": {
+          "precision": 0.5666666666666667,
+          "recall": 0.6538461538461539,
+          "f1-score": 0.6071428571428571,
+          "support": 26.0
+        },
+        "High": {
+          "precision": 0.7391304347826086,
+          "recall": 0.6538461538461539,
+          "f1-score": 0.6938775510204082,
+          "support": 26.0
+        },
+        "accuracy": 0.6962025316455697,
+        "macro avg": {
+          "precision": 0.704496469713861,
+          "recall": 0.6951566951566952,
+          "f1-score": 0.6978244127839814,
+          "support": 79.0
+        },
+        "weighted avg": {
+          "precision": 0.705802746143968,
+          "recall": 0.6962025316455697,
+          "f1-score": 0.6990222408523955,
+          "support": 79.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          21,
+          5,
+          1
+        ],
+        [
+          4,
+          17,
+          5
+        ],
+        [
+          1,
+          8,
+          17
+        ]
+      ]
+    }
+  },
+  "cv_macro_f1": 0.6862,
+  "selected_accuracy": 0.6962,
+  "selected_macro_f1": 0.6978,
+  "limitation": "Pima insulin is 2-hour serum insulin; HOMA-IR is a research proxy. Output is risk analysis, not a clinical diagnosis."
+}
