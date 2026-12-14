@@ -92,7 +92,7 @@ python seed_demo.py
 ```
 
 ```bash
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --reload-dir app --port 8000
 ```
 
 API docs are at http://localhost:8000/docs. The database schema is created automatically

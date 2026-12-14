@@ -73,7 +73,7 @@ cd backend && python3.11 -m venv venv && source venv/bin/activate && pip install
 ```
 
 ```bash
-cd backend && source venv/bin/activate && uvicorn app.main:app --reload --port 8000
+cd backend && source venv/bin/activate && uvicorn app.main:app --reload --reload-dir app --port 8000
 ```
 
 Frontend (Node 20; proxies `/api` to port 8000):
